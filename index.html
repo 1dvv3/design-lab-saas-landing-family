@@ -1,410 +1,233 @@
 <!doctype html>
-<html lang="en" data-variant="clean">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Berthline: berth and roster planning for small marinas</title>
-<meta name="description" content="Berthline is a fictional design lab product: a berth board, roster and invoicing tool for small marinas and charter operators.">
-<meta property="og:title" content="Berthline: every berth, booked once">
-<meta property="og:description" content="A fictional SaaS landing page in five skins. Berth board, roster swaps and invoicing for small marinas.">
+<title>Berthline — berth, roster and invoicing for marinas of 20–200 berths</title>
+<meta name="description" content="Berthline is a fictional marina board. Work a Saturday at Saltwick Marina: resolve a berth clash, approve a roster swap, time a tide arrival, close the invoice run.">
+<meta property="og:title" content="Berthline — the marina board">
+<meta property="og:description" content="A working Saturday on the board at fictional Saltwick Marina. Berths, roster and invoices in one place.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/og-clean.png">
+<meta property="og:image" content="https://1dvv3.github.io/design-lab-saas-landing-family/assets/og-board.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#12332c">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/variants.css">
-<script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('reduced')}else{document.documentElement.classList.add('motion')}</script>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/board.css">
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
+<body data-board-state="clash">
+<a class="skip" href="#plans">Skip to plans</a>
 
-<div class="variant-bar" role="navigation" aria-label="Design lab variants">
-  <span class="variant-bar-label">Design lab. Fictional product, five skins:</span>
-  <nav class="variant-links">
-    <a href="index.html" data-variant-link="clean">Clean modern</a>
-    <a href="enterprise.html" data-variant-link="enterprise">Enterprise trust</a>
-    <a href="playful.html" data-variant-link="playful">Playful tacky</a>
-    <a href="dark.html" data-variant-link="dark">Dark techy</a>
-    <a href="editorial.html" data-variant-link="editorial">Editorial</a>
-  </nav>
-</div>
+<!--
+  Berthline v2 — one style: the working board. No hero, no skins.
+  DOM contract: js/CONTRACTS.md (hard-stuff builder owns js/board.js).
+  Layout owns this HTML + css/board.css. JS renders the pier plan inside
+  #pier-plan (replacing the no-JS document fallback below), writes the
+  task copy, appends logbook entries and drives the slab.
+-->
 
-<header class="site-header">
-  <a class="brand" href="index.html" aria-label="Berthline home">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24h24M7 24V10m9 14V6m9 18V13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="6" r="2.2" fill="currentColor"/></svg>
+<header class="chrome">
+  <a class="wordmark" href="#board" aria-label="Berthline, back to the board">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24h24M7 24V10m9 14V6m9 18V13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="6" r="2.2" fill="currentColor"/></svg>
     <span>Berthline</span>
   </a>
-  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-    <span class="nav-toggle-text">Menu</span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-  </button>
-  <nav class="site-nav" id="site-nav" aria-label="Main">
-    <a href="#board">The board</a>
-    <a href="#how">How it works</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#faq">Questions</a>
-    <a class="nav-cta" href="#start">Start a trial</a>
-  </nav>
+  <p class="descriptor">Berth, roster and invoicing for marinas of 20–200 berths</p>
+  <div class="chrome-right">
+    <p class="chrome-data"><span id="board-clock">Fri 21:04</span><span class="chrome-sep" aria-hidden="true">·</span><span id="board-tide">Low water 06:12 Sat</span></p>
+    <nav aria-label="Plans and trial">
+      <a href="#plans">Plans</a>
+      <a href="#trial">Start a trial</a>
+    </nav>
+  </div>
 </header>
 
-<main id="main">
-
-  <!-- Hero: bottom anchored, slab CTAs -->
-  <section class="hero theme-alt">
-    <div class="wrap hero-inner">
-      <div class="hero-board" aria-label="Sample berth board for a fictional marina">
-        <div class="board-head">
-          <span class="board-title">Saltwick Marina, Pier B</span>
-          <span class="board-meta">Sat 14 Feb, high tide 09:40</span>
-        </div>
-        <div class="board-grid" role="img" aria-label="Grid of twelve berths. Most are booked, two are free, one is on maintenance hold, and one arrival clashes with a departure.">
-          <span class="berth booked"><b>B1</b><i>12 m</i></span>
-          <span class="berth booked"><b>B2</b><i>10 m</i></span>
-          <span class="berth free"><b>B3</b><i>free</i></span>
-          <span class="berth booked"><b>B4</b><i>14 m</i></span>
-          <span class="berth booked"><b>B5</b><i>9 m</i></span>
-          <span class="berth hold"><b>B6</b><i>hold</i></span>
-          <span class="berth booked"><b>B7</b><i>11 m</i></span>
-          <span class="berth conflict"><b>B8</b><i>clash</i></span>
-          <span class="berth booked"><b>B9</b><i>13 m</i></span>
-          <span class="berth free"><b>B10</b><i>free</i></span>
-          <span class="berth booked"><b>B11</b><i>8 m</i></span>
-          <span class="berth booked"><b>B12</b><i>15 m</i></span>
-        </div>
-        <p class="board-note"><span class="dot dot-conflict" aria-hidden="true"></span> B8: arrival 11:00, previous boat leaves 11:30. Berthline suggests B10, same length, power and water.</p>
+<main>
+  <!-- The board. First screen, whole pitch: a clash to resolve. -->
+  <section class="app" id="board" aria-label="Saltwick Marina board, Pier B">
+    <div class="plan-wrap">
+      <div class="plan-head">
+        <p class="plan-place">Saltwick Marina — Pier B</p>
+        <p class="plan-data">Sat 14 Feb · 6 arrivals · 4 departures · 1 clash</p>
       </div>
 
-      <div class="hero-copy">
-        <h1 class="t-display">Every berth, booked once.</h1>
-        <p class="hero-lede">Berthline is the board, roster and invoice run for marinas with 20 to 200 berths. It spots the clash before the boat is at the fuel dock, not after.</p>
-        <p class="sticker sticker-hero only-playful" aria-hidden="true">WOW! NO MORE DOUBLE BOOKINGS!!</p>
-      </div>
-
-      <div class="slab-row">
-        <a class="slab slab-primary" href="#start">
-          <span class="slab-label">Start a 30 day trial</span>
-          <span class="slab-foot">No card needed
-            <svg class="slab-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </a>
-        <a class="slab slab-ghost" href="#how">
-          <span class="slab-label">See a Saturday run</span>
-          <span class="slab-foot">Three steps, two minutes
-            <svg class="slab-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <div class="marquee only-playful" aria-hidden="true"><div class="marquee-track"><span>BERTHS! ROSTERS! INVOICES! TIDES! </span><span>BERTHS! ROSTERS! INVOICES! TIDES! </span><span>BERTHS! ROSTERS! INVOICES! TIDES! </span><span>BERTHS! ROSTERS! INVOICES! TIDES! </span></div></div>
-
-  <!-- Problem, in sentences -->
-  <section class="section">
-    <div class="wrap split">
-      <h2 class="t-section reveal">The whiteboard works until two people update it.</h2>
-      <div class="split-body reveal">
-        <p class="dropcap">Most small marinas run on a whiteboard, a spreadsheet and one person who remembers everything. That holds together on a quiet Tuesday. On a summer Saturday, with 30 arrivals, a fuel delivery and two staff calling in sick, it comes apart in public.</p>
-        <p>Berthline keeps one board that everyone reads from. When a booking would clash with a departure, a maintenance hold or a tide window, the board says so at the moment you type it, and offers the nearest berth that fits the boat.</p>
-        <p class="only-enterprise proof-line">Data is hosted in the region you pick at signup, exported in full at any time, and deleted 30 days after cancellation. Access is role based, with an audit log on every booking change.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features: visual first, then hairline rows -->
-  <section class="section theme-alt" id="board">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2 class="t-section">A board that knows lengths, tides and people.</h2>
-        <p>Four jobs, done in one place, because in a marina they are the same job.</p>
-      </div>
-
-      <div class="feature-visual reveal" role="img" aria-label="Diagram: an incoming 11 metre boat is matched to berth B10 because B8 is still occupied and B3 has no power.">
-        <div class="match-card">
-          <span class="match-label">Arriving 11:00</span>
-          <strong>SV Kittiwake, 11 m, needs power</strong>
-          <span class="match-meta">Draft 1.9 m, tide window from 10:15</span>
-        </div>
-        <svg class="match-lines" viewBox="0 0 200 120" aria-hidden="true">
-          <path d="M0 30 C 80 30, 120 18, 200 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" opacity=".45"/>
-          <path d="M0 60 C 80 60, 120 60, 200 60" fill="none" stroke="currentColor" stroke-width="2.5"/>
-          <path d="M0 90 C 80 90, 120 102, 200 102" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" opacity=".45"/>
-        </svg>
-        <div class="match-options">
-          <p class="match-option is-out"><b>B8</b> Occupied until 11:30</p>
-          <p class="match-option is-in"><b>B10</b> Fits, power and water, walk to office 40 m</p>
-          <p class="match-option is-out"><b>B3</b> No power on this finger</p>
+      <div class="pier-plan" id="pier-plan">
+        <!-- No-JS fallback: the board as a document. JS replaces this
+             with the drawn plan (berth buttons, hulls to scale, gauge). -->
+        <div class="plan-fallback">
+          <p><b>Pier B, Friday 21:04.</b> SV Kittiwake (11 m, needs power and water, draws 1.9 m) is booked into B8 at 11:00 tomorrow, but Marlin is in B8 until 11:30. Berthline suggests B10 — 12 m, power and water, 40 m walk to the office. It is the only berth that fits: B12 has power but no water tap, and B5 is too shallow over the sill.</p>
+          <table>
+            <caption class="visually-hidden">Berths on Pier B and their state</caption>
+            <thead><tr><th scope="col">Berth</th><th scope="col">Length</th><th scope="col">Services</th><th scope="col">State</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">B1</th><td>8 m</td><td>Power, water</td><td>Free — too short for Kittiwake</td></tr>
+              <tr><th scope="row">B2</th><td>9 m</td><td>Power, water</td><td>Wren, out Sun 09:00</td></tr>
+              <tr><th scope="row">B3</th><td>12 m</td><td>Water, no power</td><td>Free — shallow sill, 1.2 m charted</td></tr>
+              <tr><th scope="row">B4</th><td>10 m</td><td>Power, water</td><td>Osprey, out Sat 16:00</td></tr>
+              <tr><th scope="row">B5</th><td>12 m</td><td>Power, water</td><td>Free — 0.5 m charted over the sill, 1.6 m at the 11:00 tide, too shallow for a 1.9 m draft</td></tr>
+              <tr><th scope="row">B6</th><td>12 m</td><td>Power, water</td><td>Hold — pontoon repair until Tuesday</td></tr>
+              <tr><th scope="row">B7</th><td>9.5 m</td><td>Power</td><td>Free — too short</td></tr>
+              <tr><th scope="row">B8</th><td>12 m</td><td>Power, water</td><td>Marlin, out Sat 11:30 — the clash</td></tr>
+              <tr><th scope="row">B9</th><td>10 m</td><td>Power, water</td><td>Tern, out Sun 08:00</td></tr>
+              <tr><th scope="row">B10</th><td>12 m</td><td>Power, water</td><td>Free — suggested for Kittiwake</td></tr>
+              <tr><th scope="row">B11</th><td>8.5 m</td><td>None</td><td>Free — too short, no power</td></tr>
+              <tr><th scope="row">B12</th><td>12 m</td><td>Power</td><td>Free — power but no water tap, so not for Kittiwake</td></tr>
+            </tbody>
+          </table>
+          <p>With JavaScript on, this board is worked live: place Kittiwake, approve the fuel-dock swap, bring Corella in over the B3 sill, then close the Sunday invoice run at $4,812 reconciled, 0 unmatched.</p>
         </div>
       </div>
-
-      <div class="feature-rows">
-        <article class="feature-row reveal">
-          <h3>Clash checks as you type</h3>
-          <p>Length, beam, draft, power, water and departure times are checked against every booking on the pier. A clash is flagged with the reason and a workable alternative, not a red box.</p>
-          <span class="feature-meta">Board</span>
-        </article>
-        <article class="feature-row reveal">
-          <h3>Tide aware arrivals</h3>
-          <p>Set a minimum depth per berth and Berthline works out when each boat can actually get in. Arrival slots that miss the tide are marked before you confirm them.</p>
-          <span class="feature-meta">Tides</span>
-        </article>
-        <article class="feature-row reveal">
-          <h3>Roster swaps without the group chat</h3>
-          <p>Staff offer a shift, a qualified teammate takes it, and the roster updates. Fuel dock and travel lift shifts require the right ticket, and the board knows who holds one.</p>
-          <span class="feature-meta">Roster</span>
-        </article>
-        <article class="feature-row reveal">
-          <h3>Invoices from the board</h3>
-          <p>Nights, power and lift fees are already on the booking, so the invoice writes itself at departure. Card, transfer or account, with a receipt the boat owner can forward.</p>
-          <span class="feature-meta">Billing</span>
-        </article>
+      <div class="plan-foot">
+        <p>Berths and hulls drawn to scale. Depths are charted — add the tide.</p>
+        <button type="button" class="plan-reset" id="board-reset" hidden>Run Saturday again</button>
       </div>
     </div>
+
+    <aside class="task-rail" id="task-rail" aria-label="Current task and logbook">
+      <h2 class="task-title" id="task-title">Friday board, Pier B</h2>
+      <h1 class="task-sentence" id="task-sentence" tabindex="-1">Kittiwake arrives at 11:00 tomorrow. B8 is taken until 11:30.</h1>
+      <div class="task-body" id="task-body"></div>
+      <p class="task-reason" id="task-reason" aria-live="polite"></p>
+
+      <h2 class="logbook-head">Logbook</h2>
+      <ol class="logbook" id="logbook" aria-live="polite"></ol>
+      <noscript>
+        <p class="noscript-note">Fri 21:04 — tomorrow’s arrivals checked, one clash flagged on Pier B. Berthline suggests B10 for Kittiwake: same length, power and water.</p>
+      </noscript>
+
+      <button type="button" class="slab" id="slab-action" data-foot="11 m, needs power and water, draws 1.9 m" disabled>Pick a berth for Kittiwake</button>
+    </aside>
   </section>
 
-  <!-- Sticky how it works -->
-  <section class="section" id="how">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2 class="t-section">A Saturday, in three moves.</h2>
-        <p>Scroll. The stage on the right follows the step you are reading.</p>
+  <!-- The sheet the app printed: rate card, capability index, notes, trial. -->
+  <section class="sheet" id="plans" aria-label="Plans, notes and trial">
+    <div class="sheet-inner">
+      <h2 class="sheet-head">Plans</h2>
+      <table class="rate-card">
+        <caption class="visually-hidden">Berthline rate card. Priced by berth count, monthly and yearly side by side. Australian dollars, GST included.</caption>
+        <thead>
+          <tr><th scope="col">Berths</th><th scope="col">Monthly</th><th scope="col">Yearly</th><th scope="col">Includes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Up to 40</th>
+            <td class="money">$49</td>
+            <td class="money">$490</td>
+            <td>Board with clash checks, roster and swaps, email support next business day</td>
+          </tr>
+          <tr>
+            <th scope="row">41–120</th>
+            <td class="money">$99</td>
+            <td class="money">$990</td>
+            <td>Tide-aware arrivals, invoicing and reconciliation, guest booking page, phone support seven days</td>
+          </tr>
+          <tr>
+            <th scope="row">121–200</th>
+            <td class="money">$179</td>
+            <td class="money">$1,790</td>
+            <td>Several sites on one board, charter and brokerage lists, audit log and custom roles, named contact</td>
+          </tr>
+          <tr>
+            <th scope="row">Over 200</th>
+            <td class="money">$179</td>
+            <td class="money">$1,790</td>
+            <td>The price stops rising at 200 berths. Everything above, flat.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="sheet-note">Priced by berth, not by seat — the whole team gets logins on every plan. Yearly is ten months for twelve. Every plan starts with 30 days free, no card, and a full export of your data if you leave. Prices in Australian dollars, GST included.</p>
+      <p class="rate-receipt">
+        <label for="rate-berths">Your marina:</label>
+        <input id="rate-berths" type="number" min="0" max="999" value="86" inputmode="numeric" data-rate-input>
+        <span>berths.</span>
+        <span data-rate-output>41–120 berths: $99 a month, or $990 a year.</span>
+      </p>
+
+      <div class="capability">
+        <p><b>The board</b> Length, beam, draft, power, water and departure times checked against every booking on the pier. A clash is flagged with the reason and a berth that fits, not a red box.</p>
+        <p><b>The roster</b> Staff offer a shift, a qualified teammate takes it, the roster updates. Fuel dock and travel lift shifts require the right ticket, and the board knows who holds one.</p>
+        <p><b>The tide table</b> A minimum depth per berth, and arrival slots that miss the tide are marked before you confirm them.</p>
+        <p><b>The invoice run</b> Nights, power and lift fees are already on the booking, so the invoice writes itself at departure and reconciles against card and transfer payments.</p>
       </div>
-      <div class="how">
-        <div class="how-steps">
-          <article class="how-step" data-step="0">
-            <span class="how-count">Step 1 of 3</span>
-            <h3>Friday night, the board settles.</h3>
-            <p>Tomorrow's arrivals are checked against departures, holds and the tide table. Two clashes surface while there is still time to phone the boats and move them.</p>
-          </article>
-          <article class="how-step" data-step="1">
-            <span class="how-count">Step 2 of 3</span>
-            <h3>Saturday morning, staff see one list.</h3>
-            <p>Each person opens their shift and sees the boats they own: who arrives, who leaves, which finger needs a hand with lines. A swap approved at 7 am is already on the list.</p>
-          </article>
-          <article class="how-step" data-step="2">
-            <span class="how-count">Step 3 of 3</span>
-            <h3>Sunday, the money is already counted.</h3>
-            <p>Departures closed on the board become invoices with nights and power added. The week reconciles against card and transfer payments without a second spreadsheet.</p>
-          </article>
+
+      <h2 class="sheet-head">Notes</h2>
+      <div class="notes">
+        <div class="note">
+          <h3>We still use a whiteboard. How long does setup take?</h3>
+          <p>Most marinas are running in an afternoon. Draw your piers once, or send a photo of the whiteboard and the first board is built for you. Existing bookings import from a spreadsheet with boat name, length and dates.</p>
         </div>
-        <div class="how-stage" aria-hidden="true">
-          <div class="how-panel is-active" data-panel="0">
-            <span class="panel-label">Friday 21:04, clash check</span>
-            <p class="panel-row"><b>B8</b> Arrival 11:00 clashes with departure 11:30</p>
-            <p class="panel-row is-good"><b>B10</b> Suggested. Same services, 40 m walk</p>
-            <p class="panel-row"><b>B6</b> Maintenance hold until Monday</p>
-            <span class="panel-foot">2 clashes found, 2 resolved</span>
-          </div>
-          <div class="how-panel" data-panel="1">
-            <span class="panel-label">Saturday 07:12, shift list</span>
-            <p class="panel-row"><b>09:00</b> SV Kittiwake to B10, lines crew: Ana</p>
-            <p class="panel-row"><b>10:30</b> Fuel dock, ticket holder: Priya Nair</p>
-            <p class="panel-row is-good"><b>Swap</b> Tom takes Sunday lift shift, approved</p>
-            <span class="panel-foot">6 arrivals, 4 departures, 1 swap</span>
-          </div>
-          <div class="how-panel" data-panel="2">
-            <span class="panel-label">Sunday 17:40, invoice run</span>
-            <p class="panel-row"><b>INV 1042</b> 2 nights, power, $148.00 paid by card</p>
-            <p class="panel-row"><b>INV 1043</b> 1 night, lift fee, $96.50 on account</p>
-            <p class="panel-row is-good"><b>Week</b> $4,812 reconciled, 0 unmatched</p>
-            <span class="panel-foot">Sample figures from the fictional demo marina</span>
-          </div>
-          <div class="how-progress" aria-hidden="true"><span></span><span></span><span></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pricing -->
-  <section class="section theme-alt" id="pricing">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2 class="t-section">Priced by berth, not by seat.</h2>
-        <p>Your whole team gets logins on every plan. You pay for the size of the marina, and the price stops rising at 200 berths.</p>
-      </div>
-
-      <div class="billing-toggle" role="group" aria-label="Billing period">
-        <button type="button" class="billing-btn is-active" data-billing="monthly" aria-pressed="true">Monthly</button>
-        <button type="button" class="billing-btn" data-billing="yearly" aria-pressed="false">Yearly, two months free</button>
-      </div>
-
-      <div class="pricing-grid">
-        <article class="price-tier reveal">
-          <h3>Harbour</h3>
-          <p class="price-line"><span class="price" data-monthly="$49" data-yearly="$41">$49</span><span class="price-per">per month</span></p>
-          <p class="price-note" data-monthly-note="Billed monthly, cancel any time." data-yearly-note="Billed yearly at $490.">Billed monthly, cancel any time.</p>
-          <ul>
-            <li>Up to 40 berths</li>
-            <li>Berth board with clash checks</li>
-            <li>Roster and shift swaps</li>
-            <li>Email support, next business day</li>
-          </ul>
-          <a class="tier-cta" href="#start">Start with Harbour</a>
-        </article>
-
-        <article class="price-tier is-featured reveal">
-          <p class="tier-flag">Most marinas land here</p>
-          <h3>Marina</h3>
-          <p class="price-line"><span class="price" data-monthly="$99" data-yearly="$83">$99</span><span class="price-per">per month</span></p>
-          <p class="price-note" data-monthly-note="Billed monthly, cancel any time." data-yearly-note="Billed yearly at $990.">Billed monthly, cancel any time.</p>
-          <ul>
-            <li>Up to 120 berths</li>
-            <li>Tide aware arrivals and holds</li>
-            <li>Invoicing and payment reconciliation</li>
-            <li>Guest booking page for visiting boats</li>
-            <li>Phone support seven days</li>
-          </ul>
-          <a class="tier-cta tier-cta-primary" href="#start">Start with Marina</a>
-          <p class="sticker sticker-price only-playful" aria-hidden="true">SAVE BIG!!</p>
-        </article>
-
-        <article class="price-tier reveal">
-          <h3>Group</h3>
-          <p class="price-line"><span class="price" data-monthly="$179" data-yearly="$149">$179</span><span class="price-per">per month</span></p>
-          <p class="price-note" data-monthly-note="Billed monthly, cancel any time." data-yearly-note="Billed yearly at $1,790.">Billed monthly, cancel any time.</p>
-          <ul>
-            <li>Up to 200 berths, then flat</li>
-            <li>Several sites on one board</li>
-            <li>Charter fleet and brokerage lists</li>
-            <li>Audit log and custom roles</li>
-            <li>Named contact and onboarding help</li>
-          </ul>
-          <a class="tier-cta" href="#start">Start with Group</a>
-        </article>
-      </div>
-      <p class="pricing-foot">Prices in Australian dollars, GST included. Every plan starts with 30 days free and a full export of your data if you leave.</p>
-    </div>
-  </section>
-
-  <!-- Testimonials -->
-  <section class="section" id="stories">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2 class="t-section">What operators say after a season.</h2>
-        <p>Sample quotes written for this fictional demo. The marinas are invented too.</p>
-      </div>
-      <div class="quotes">
-        <figure class="quote quote-lead reveal">
-          <blockquote>We used to find double bookings when a boat was already in the fairway. Now the board argues with me on Friday night, which is a much better time for an argument.</blockquote>
-          <figcaption><b>Ruth Callaghan</b><span>Manager, Saltwick Marina, 86 berths</span></figcaption>
-        </figure>
-        <figure class="quote reveal">
-          <blockquote>The roster swap rule about fuel dock tickets ended a problem I had been solving by text message for six years.</blockquote>
-          <figcaption><b>Devon Achebe</b><span>Harbourmaster, Port Ellery</span></figcaption>
-        </figure>
-        <figure class="quote reveal">
-          <blockquote>Sunday invoicing went from an hour with a calculator to checking a list that was already right.</blockquote>
-          <figcaption><b>Greta Lindqvist</b><span>Owner, Hamnvik Boatyard and Marina</span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="section theme-alt" id="faq">
-    <div class="wrap split">
-      <div>
-        <h2 class="t-section reveal">Questions operators ask first.</h2>
-        <p class="split-note reveal">Anything else, write to the fictional team at hello@example.invalid and a person will answer within one business day.</p>
-      </div>
-      <div class="faq-list">
-        <details class="faq reveal">
-          <summary>We still use a whiteboard. How long does setup take?</summary>
-          <p>Most marinas are running in an afternoon. You draw your piers once, or send us a photo of the whiteboard and we build the first board for you. Existing bookings import from a spreadsheet with boat name, length and dates.</p>
-        </details>
-        <details class="faq reveal">
-          <summary>Does it work when the marina wifi drops?</summary>
+        <div class="note">
+          <h3>Does it work when the marina wifi drops?</h3>
           <p>Yes. The board keeps working on the device in your hand and syncs when the connection returns. If two people change the same berth while offline, both changes are kept and the clash is flagged for a human to settle.</p>
-        </details>
-        <details class="faq reveal">
-          <summary>Can visiting boats book themselves in?</summary>
-          <p>On the Marina plan and above, visiting boats get a booking page that only offers berths that fit their length, draft and arrival tide. You approve each request before it lands on the board.</p>
-        </details>
-        <details class="faq reveal">
-          <summary>What happens to our data if we cancel?</summary>
-          <p>You export everything, bookings, invoices and customer records, in open formats at any time. After cancellation we keep the data for 30 days in case you return, then delete it and confirm the deletion in writing.</p>
-        </details>
-        <details class="faq reveal">
-          <summary>Do you charge per staff login?</summary>
-          <p>No. Pricing is by berth count, and every plan includes unlimited staff logins with roles for office, dock crew and read only access for owners.</p>
-        </details>
+        </div>
+        <div class="note">
+          <h3>Can visiting boats book themselves in?</h3>
+          <p>From the 41-berth band up, visiting boats get a booking page that only offers berths fitting their length, draft and arrival tide. You approve each request before it lands on the board.</p>
+        </div>
+        <div class="note">
+          <h3>What happens to our data if we cancel?</h3>
+          <p>Export everything — bookings, invoices, customer records — in open formats at any time. After cancellation the data is kept 30 days in case you return, then deleted, with the deletion confirmed in writing.</p>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <!-- CTA + lead form -->
-  <section class="section cta-section" id="start">
-    <div class="wrap">
-      <h2 class="t-display cta-title reveal">Put next Saturday on one board.</h2>
-      <div class="cta-grid">
-        <p class="cta-copy reveal">Tell us the size of the marina and where to send the trial. We set up your first pier with you, using your real berth lengths, before the 30 days start counting.</p>
-        <form class="lead-form reveal" id="lead-form" novalidate>
-          <div class="form-step" data-form-step="1">
-            <label for="berth-count">How many berths do you run?</label>
-            <div class="form-row">
-              <select id="berth-count" name="berth-count">
-                <option value="">Choose a size</option>
-                <option>Under 40</option>
-                <option>40 to 120</option>
-                <option>120 to 200</option>
-                <option>More than 200, or several sites</option>
-              </select>
-              <button class="form-btn" type="button" id="form-next">Continue</button>
-            </div>
-            <p class="form-error" id="size-error" role="alert" hidden>Choose a marina size so we set up the right plan.</p>
-          </div>
-          <div class="form-step" data-form-step="2" hidden>
-            <label for="work-email">Work email for the trial invite</label>
-            <div class="form-row">
-              <input id="work-email" name="work-email" type="email" autocomplete="email" placeholder="you@yourmarina.example">
-              <button class="form-btn" type="submit">Send my invite</button>
-            </div>
-            <p class="form-error" id="email-error" role="alert" hidden>That email looks incomplete. Check it and try again.</p>
-            <button class="form-back" type="button" id="form-back">Back to marina size</button>
-          </div>
-          <p class="form-success" id="form-success" role="status" hidden>Done. In a real product an invite would be on its way. This demo stores nothing and sends nothing.</p>
-        </form>
-      </div>
-      <a class="slab slab-primary slab-wide" href="#pricing">
-        <span class="slab-label">Compare the three plans</span>
-        <span class="slab-foot">From $49 a month, priced by berth
-          <svg class="slab-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-      </a>
+      <form class="trial" id="trial" novalidate>
+        <h2 class="sheet-head">Start a trial</h2>
+        <p class="sheet-note">Tell us the size of the marina and where to send the trial. Your first pier is set up with you, using your real berth lengths, before the 30 days start counting.</p>
+        <div class="trial-row">
+          <label class="trial-field">
+            <span>Berths you run</span>
+            <select id="berth-count" name="berth-count">
+              <option value="">Choose a size</option>
+              <option>Under 40</option>
+              <option>40 to 120</option>
+              <option>120 to 200</option>
+              <option>More than 200, or several sites</option>
+            </select>
+          </label>
+          <label class="trial-field">
+            <span>Work email</span>
+            <input id="work-email" name="work-email" type="email" autocomplete="email" placeholder="you@yourmarina.example">
+          </label>
+        </div>
+        <p class="form-error" id="trial-error" role="alert" hidden></p>
+        <button type="submit" class="slab slab-trial" id="trial-submit" data-foot="30 days free · no card · priced by berth from $49 a month">Put your marina on this board</button>
+        <p class="form-success" id="form-success" role="status" hidden>Done. In a real product an invite would be on its way. This demo stores nothing and sends nothing.</p>
+      </form>
+
+      <footer class="sheet-foot">
+        <p>Berthline is a fictional product built for a design lab. Saltwick Marina, its boats and its people are invented, the figures are sample data, and no real marina was booked in the making of this site. © 2026 · hello@example.invalid</p>
+      </footer>
     </div>
   </section>
 </main>
 
-<footer class="site-footer theme-alt">
-  <div class="wrap footer-grid">
-    <div>
-      <p class="footer-brand">Berthline</p>
-      <p class="footer-note">A fictional product built for a design lab. Same page, five skins, shared components. No real marina was booked in the making of this site.</p>
-    </div>
-    <nav aria-label="Footer">
-      <a href="#board">The board</a>
-      <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">Questions</a>
-    </nav>
-    <nav aria-label="Variants">
-      <a href="index.html">Clean modern</a>
-      <a href="enterprise.html">Enterprise trust</a>
-      <a href="playful.html">Playful tacky</a>
-      <a href="dark.html">Dark techy</a>
-      <a href="editorial.html">Editorial</a>
-    </nav>
-  </div>
-  <div class="wrap footer-base">
-    <span>© <span id="year">2026</span> Berthline, a fictional company.</span>
-    <span>Sample data throughout. Prices are invented for the demo.</span>
-  </div>
-</footer>
-
-<script src="js/main.js"></script>
+<script src="js/board.js"></script>
+<script>
+/* Trial row only (layout-owned): v1's honest demo behaviour — inline
+   errors that name the problem, success that admits nothing was sent. */
+(function () {
+  var form = document.getElementById('trial');
+  if (!form) return;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var size = document.getElementById('berth-count');
+    var email = document.getElementById('work-email');
+    var error = document.getElementById('trial-error');
+    var success = document.getElementById('form-success');
+    success.hidden = true;
+    if (!size.value) {
+      error.textContent = 'Choose a marina size so we set up the right plan.';
+      error.hidden = false; size.focus(); return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+      error.textContent = 'That email looks incomplete. Check it and try again.';
+      error.hidden = false; email.focus(); return;
+    }
+    error.hidden = true;
+    success.hidden = false;
+  });
+})();
+</script>
 </body>
 </html>
