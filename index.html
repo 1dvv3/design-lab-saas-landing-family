@@ -14,31 +14,41 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Type jobs: Familjen = board voice · Archivo wdth = poster numerals/words
+     only · Newsreader italic = chart place-names/soundings/logbook quotes
+     only · JetBrains Mono = clock/depths/table money only. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..800&family=Familjen+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/board.css">
 </head>
 <body data-board-state="clash">
 <a class="skip" href="#plans">Skip to plans</a>
 
 <!--
-  Berthline v2 — one style: the working board. No hero, no skins.
-  DOM contract: js/CONTRACTS.md (hard-stuff builder owns js/board.js).
-  Layout owns this HTML + css/board.css. JS renders the pier plan inside
-  #pier-plan (replacing the no-JS document fallback below), writes the
-  task copy, appends logbook entries and drives the slab.
+  Berthline v3 — one style: the working board, made physical.
+  Layout (builder C) owns this HTML + css/board.css + the inline layout
+  script. Builder B owns js/board.js + assets/. Hooks B may rely on:
+  #manifest-time (synced from #board-clock), #saltwick-cartouche overlay,
+  #rail-handle (mobile sheet detents: peek|half|full on .task-rail
+  [data-detent]), .rate-slider + [data-rate-poster], capability replay
+  buttons dispatch CustomEvent('berthline:replay',{detail:{task}}) and
+  scroll to #board, catch points #plans/#notes/#trial.
+  Deleted per audit: task-title eyebrow, Logbook heading, plan-foot note,
+  duplicate "Run Saturday again" (rail reset remains, JS-rendered).
 -->
 
 <header class="chrome">
   <a class="wordmark" href="#board" aria-label="Berthline, back to the board">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24h24M7 24V10m9 14V6m9 18V13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="6" r="2.2" fill="currentColor"/></svg>
+    <!-- berth fingers off a spine, one stroke -->
+    <svg viewBox="0 0 34 34" aria-hidden="true"><path d="M3 25h28M7 25V9m7 16V6m7 19V11m7 14V8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square"/></svg>
     <span>Berthline</span>
+    <span class="descriptor-short">Marina board</span>
   </a>
   <p class="descriptor">Berth, roster and invoicing for marinas of 20–200 berths</p>
   <div class="chrome-right">
     <p class="chrome-data"><span id="board-clock">Fri 21:04</span><span class="chrome-sep" aria-hidden="true">·</span><span id="board-tide">Low water 06:12 Sat</span></p>
     <nav aria-label="Plans and trial">
-      <a href="#plans">Plans</a>
-      <a href="#trial">Start a trial</a>
+      <a href="#plans" data-nav="plans"><span class="roll"><span>Plans</span><span aria-hidden="true">Plans</span></span></a>
+      <a href="#trial" data-nav="trial"><span class="roll"><span>Start a trial</span><span aria-hidden="true">Start a trial</span></span></a>
     </nav>
   </div>
 </header>
@@ -48,112 +58,155 @@
   <section class="app" id="board" aria-label="Saltwick Marina board, Pier B">
     <div class="plan-wrap">
       <div class="plan-head">
-        <p class="plan-place">Saltwick Marina — Pier B</p>
-        <p class="plan-data">Sat 14 Feb · 6 arrivals · 4 departures · 1 clash</p>
+        <p class="plan-place">Saltwick Marina <span class="plan-pier">— Pier B</span></p>
+        <p class="plan-data" id="plan-data">Sat 14 Feb · 6 arrivals · 4 departures · 1 clash</p>
       </div>
 
-      <div class="pier-plan" id="pier-plan">
-        <!-- No-JS fallback: the board as a document. JS replaces this
-             with the drawn plan (berth buttons, hulls to scale, gauge). -->
-        <div class="plan-fallback">
-          <p><b>Pier B, Friday 21:04.</b> SV Kittiwake (11 m, needs power and water, draws 1.9 m) is booked into B8 at 11:00 tomorrow, but Marlin is in B8 until 11:30. Berthline suggests B10 — 12 m, power and water, 40 m walk to the office. It is the only berth that fits: B12 has power but no water tap, and B5 is too shallow over the sill.</p>
-          <table>
-            <caption class="visually-hidden">Berths on Pier B and their state</caption>
-            <thead><tr><th scope="col">Berth</th><th scope="col">Length</th><th scope="col">Services</th><th scope="col">State</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">B1</th><td>8 m</td><td>Power, water</td><td>Free — too short for Kittiwake</td></tr>
-              <tr><th scope="row">B2</th><td>9 m</td><td>Power, water</td><td>Wren, out Sun 09:00</td></tr>
-              <tr><th scope="row">B3</th><td>12 m</td><td>Water, no power</td><td>Free — shallow sill, 1.2 m charted</td></tr>
-              <tr><th scope="row">B4</th><td>10 m</td><td>Power, water</td><td>Osprey, out Sat 16:00</td></tr>
-              <tr><th scope="row">B5</th><td>12 m</td><td>Power, water</td><td>Free — 0.5 m charted over the sill, 1.6 m at the 11:00 tide, too shallow for a 1.9 m draft</td></tr>
-              <tr><th scope="row">B6</th><td>12 m</td><td>Power, water</td><td>Hold — pontoon repair until Tuesday</td></tr>
-              <tr><th scope="row">B7</th><td>9.5 m</td><td>Power</td><td>Free — too short</td></tr>
-              <tr><th scope="row">B8</th><td>12 m</td><td>Power, water</td><td>Marlin, out Sat 11:30 — the clash</td></tr>
-              <tr><th scope="row">B9</th><td>10 m</td><td>Power, water</td><td>Tern, out Sun 08:00</td></tr>
-              <tr><th scope="row">B10</th><td>12 m</td><td>Power, water</td><td>Free — suggested for Kittiwake</td></tr>
-              <tr><th scope="row">B11</th><td>8.5 m</td><td>None</td><td>Free — too short, no power</td></tr>
-              <tr><th scope="row">B12</th><td>12 m</td><td>Power</td><td>Free — power but no water tap, so not for Kittiwake</td></tr>
-            </tbody>
-          </table>
-          <p>With JavaScript on, this board is worked live: place Kittiwake, approve the fuel-dock swap, bring Corella in over the B3 sill, then close the Sunday invoice run at $4,812 reconciled, 0 unmatched.</p>
+      <div class="plan-stage">
+        <div class="pier-plan" id="pier-plan">
+          <!-- No-JS fallback: the board as a document. JS replaces this
+               with the drawn plan (berth buttons, hulls to scale, gauge). -->
+          <div class="plan-fallback">
+            <p><b>Pier B, Friday 21:04.</b> SV Kittiwake (11 m, needs power and water, draws 1.9 m) is booked into B8 at 11:00 tomorrow, but Marlin is in B8 until 11:30. Berthline suggests B10 — 12 m, power and water, 40 m walk to the office. It is the only berth that fits: B12 has power but no water tap, and B5 is too shallow over the sill.</p>
+            <table>
+              <caption class="visually-hidden">Berths on Pier B and their state</caption>
+              <thead><tr><th scope="col">Berth</th><th scope="col">Length</th><th scope="col">Services</th><th scope="col">State</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">B1</th><td>8 m</td><td>Power, water</td><td>Free — too short for Kittiwake</td></tr>
+                <tr><th scope="row">B2</th><td>9 m</td><td>Power, water</td><td>Wren, out Sun 09:00</td></tr>
+                <tr><th scope="row">B3</th><td>12 m</td><td>Water, no power</td><td>Free — shallow sill, 1.2 m charted</td></tr>
+                <tr><th scope="row">B4</th><td>10 m</td><td>Power, water</td><td>Osprey, out Sat 16:00</td></tr>
+                <tr><th scope="row">B5</th><td>12 m</td><td>Power, water</td><td>Free — 0.5 m charted over the sill, 1.6 m at the 11:00 tide, too shallow for a 1.9 m draft</td></tr>
+                <tr><th scope="row">B6</th><td>12 m</td><td>Power, water</td><td>Hold — pontoon repair until Tuesday</td></tr>
+                <tr><th scope="row">B7</th><td>9.5 m</td><td>Power</td><td>Free — too short</td></tr>
+                <tr><th scope="row">B8</th><td>12 m</td><td>Power, water</td><td>Marlin, out Sat 11:30 — the clash</td></tr>
+                <tr><th scope="row">B9</th><td>10 m</td><td>Power, water</td><td>Tern, out Sun 08:00</td></tr>
+                <tr><th scope="row">B10</th><td>12 m</td><td>Power, water</td><td>Free — suggested for Kittiwake</td></tr>
+                <tr><th scope="row">B11</th><td>8.5 m</td><td>None</td><td>Free — too short, no power</td></tr>
+                <tr><th scope="row">B12</th><td>12 m</td><td>Power</td><td>Free — power but no water tap, so not for Kittiwake</td></tr>
+              </tbody>
+            </table>
+            <p>With JavaScript on, this board is worked live: place Kittiwake, approve the fuel-dock swap, bring Corella in over the B3 sill, then close the Sunday invoice run at $4,812 reconciled, 0 unmatched.</p>
+          </div>
         </div>
+        <!-- Chart cartouche: poster word in the water, deliberate bleed
+             off the plan's top edge, letters still legible. -->
+        <p class="cartouche" id="saltwick-cartouche" aria-hidden="true">SALTWICK<span>Pier B</span></p>
       </div>
+
       <div class="plan-foot">
-        <p>Berths and hulls drawn to scale. Depths are charted — add the tide.</p>
-        <button type="button" class="plan-reset" id="board-reset" hidden>Run Saturday again</button>
+        <p class="scale-bar" aria-hidden="true"><span>0</span><span>10</span><span>20 m</span></p>
+        <p class="plan-foot-data" id="plan-foot-data">Depths charted — add the tide</p>
       </div>
     </div>
 
-    <aside class="task-rail" id="task-rail" aria-label="Current task and logbook">
-      <h2 class="task-title" id="task-title">Friday board, Pier B</h2>
+    <aside class="task-rail" id="task-rail" data-detent="peek" aria-label="Current task and logbook">
+      <button type="button" class="rail-handle" id="rail-handle" aria-label="Expand or collapse the task sheet" aria-expanded="false"><span aria-hidden="true"></span></button>
+      <p class="manifest-time" id="manifest-time" aria-hidden="true">Fri 21:04</p>
       <h1 class="task-sentence" id="task-sentence" tabindex="-1">Kittiwake arrives at 11:00 tomorrow. B8 is taken until 11:30.</h1>
+      <!-- Poster moment 1: the clash, in figures. Shown only in clash state. -->
+      <p class="clash-figures" aria-hidden="true">
+        <span class="clash-in">11:00<small>Kittiwake in</small></span>
+        <span class="clash-vs">/</span>
+        <span class="clash-out">11:30<small>Marlin out</small></span>
+      </p>
       <div class="task-body" id="task-body"></div>
       <p class="task-reason" id="task-reason" aria-live="polite"></p>
 
-      <h2 class="logbook-head">Logbook</h2>
       <ol class="logbook" id="logbook" aria-live="polite"></ol>
       <noscript>
-        <p class="noscript-note">Fri 21:04 — tomorrow’s arrivals checked, one clash flagged on Pier B. Berthline suggests B10 for Kittiwake: same length, power and water.</p>
+        <p class="noscript-note">Fri 21:04 — tomorrow’s arrivals checked, one clash flagged on Pier B. Berthline suggests B10 for Kittiwake: same length, power and water. <a href="#plans">See plans</a>.</p>
+        <style>.slab-action{display:none}</style>
       </noscript>
 
-      <button type="button" class="slab" id="slab-action" data-foot="11 m, needs power and water, draws 1.9 m" disabled>Pick a berth for Kittiwake</button>
+      <button type="button" class="slab slab-action" id="slab-action" data-foot="11 m, needs power and water, draws 1.9 m" disabled>Pick a berth for Kittiwake</button>
     </aside>
   </section>
 
-  <!-- The sheet the app printed: rate card, capability index, notes, trial. -->
+  <!-- The sheet the app printed: rate card, capability index, notes, trial.
+       Slides over the sticky board; catch points at Plans / Notes / Trial. -->
   <section class="sheet" id="plans" aria-label="Plans, notes and trial">
     <div class="sheet-inner">
       <h2 class="sheet-head">Plans</h2>
-      <table class="rate-card">
+
+      <figure class="dawn-strip" id="dawn-strip">
+        <img src="assets/saltwick-dawn.webp" alt="" loading="lazy" data-optional-img>
+        <figcaption>Saltwick, first light — sample marina</figcaption>
+      </figure>
+
+      <table class="rate-card" id="rate-card">
         <caption class="visually-hidden">Berthline rate card. Priced by berth count, monthly and yearly side by side. Australian dollars, GST included.</caption>
         <thead>
           <tr><th scope="col">Berths</th><th scope="col">Monthly</th><th scope="col">Yearly</th><th scope="col">Includes</th></tr>
         </thead>
         <tbody>
-          <tr>
+          <tr data-band="40">
             <th scope="row">Up to 40</th>
-            <td class="money">$49</td>
+            <td class="money poster-price">$49</td>
             <td class="money">$490</td>
-            <td>Board with clash checks, roster and swaps, email support next business day</td>
+            <td>Board with clash checks<span class="leader" aria-hidden="true"></span>Roster and swaps<span class="leader" aria-hidden="true"></span>Email support next business day</td>
           </tr>
-          <tr>
+          <tr data-band="120">
             <th scope="row">41–120</th>
-            <td class="money">$99</td>
+            <td class="money poster-price">$99</td>
             <td class="money">$990</td>
-            <td>Tide-aware arrivals, invoicing and reconciliation, guest booking page, phone support seven days</td>
+            <td>Tide-aware arrivals<span class="leader" aria-hidden="true"></span>Invoicing and reconciliation<span class="leader" aria-hidden="true"></span>Guest booking page<span class="leader" aria-hidden="true"></span>Phone support seven days</td>
           </tr>
-          <tr>
+          <tr data-band="200">
             <th scope="row">121–200</th>
-            <td class="money">$179</td>
+            <td class="money poster-price">$179</td>
             <td class="money">$1,790</td>
-            <td>Several sites on one board, charter and brokerage lists, audit log and custom roles, named contact</td>
+            <td>Several sites on one board<span class="leader" aria-hidden="true"></span>Charter and brokerage lists<span class="leader" aria-hidden="true"></span>Audit log and custom roles<span class="leader" aria-hidden="true"></span>Named contact</td>
           </tr>
-          <tr>
+          <tr data-band="flat">
             <th scope="row">Over 200</th>
-            <td class="money">$179</td>
+            <td class="money poster-price"><s class="price-struck" aria-hidden="true">$299</s>$179</td>
             <td class="money">$1,790</td>
             <td>The price stops rising at 200 berths. Everything above, flat.</td>
           </tr>
         </tbody>
       </table>
-      <p class="sheet-note">Priced by berth, not by seat — the whole team gets logins on every plan. Yearly is ten months for twelve. Every plan starts with 30 days free, no card, and a full export of your data if you leave. Prices in Australian dollars, GST included.</p>
-      <p class="rate-receipt">
-        <label for="rate-berths">Your marina:</label>
-        <input id="rate-berths" type="number" min="0" max="999" value="86" inputmode="numeric" data-rate-input>
-        <span>berths.</span>
-        <span data-rate-output>41–120 berths: $99 a month, or $990 a year.</span>
-      </p>
 
-      <div class="capability">
-        <p><b>The board</b> Length, beam, draft, power, water and departure times checked against every booking on the pier. A clash is flagged with the reason and a berth that fits, not a red box.</p>
-        <p><b>The roster</b> Staff offer a shift, a qualified teammate takes it, the roster updates. Fuel dock and travel lift shifts require the right ticket, and the board knows who holds one.</p>
-        <p><b>The tide table</b> A minimum depth per berth, and arrival slots that miss the tide are marked before you confirm them.</p>
-        <p><b>The invoice run</b> Nights, power and lift fees are already on the booking, so the invoice writes itself at departure and reconciles against card and transfer payments.</p>
+      <p class="pricing-idea">Priced by berth, not by seat — the whole team gets logins on every plan.</p>
+      <p class="sheet-note">Yearly is ten months for twelve. Every plan starts with 30 days free, no card, and a full export of your data if you leave. Prices in Australian dollars, GST included.</p>
+
+      <div class="rate-receipt">
+        <div class="receipt-controls">
+          <label for="rate-berths">Your marina</label>
+          <span class="receipt-count"><input id="rate-berths" type="number" min="0" max="999" value="86" inputmode="numeric" data-rate-input> berths</span>
+          <input class="rate-slider" id="rate-slider" type="range" min="10" max="260" step="1" value="86" aria-label="Berths you run, slider">
+          <span class="receipt-scale" aria-hidden="true"><span>10</span><span>40</span><span>120</span><span>200</span><span>260</span></span>
+        </div>
+        <p class="receipt-figure"><span data-rate-poster>$99</span><small>a month</small></p>
+        <p class="receipt-line" data-rate-output>41–120 berths: $99 a month, or $990 a year.</p>
       </div>
 
-      <h2 class="sheet-head">Notes</h2>
+      <div class="capability">
+        <div class="cap-row">
+          <h3><button type="button" class="cap-replay" data-replay="clash">The board</button></h3>
+          <p>Length, beam, draft, power, water and departure times checked against every booking on the pier. A clash is flagged with the reason and a berth that fits, not a red box.</p>
+          <img class="cap-crop" src="assets/detail-board.webp" alt="" loading="lazy" data-optional-img>
+        </div>
+        <div class="cap-row">
+          <h3><button type="button" class="cap-replay" data-replay="roster">The roster</button></h3>
+          <p>Staff offer a shift, a qualified teammate takes it, the roster updates. Fuel dock and travel lift shifts require the right ticket, and the board knows who holds one.</p>
+          <img class="cap-crop" src="assets/detail-roster.webp" alt="" loading="lazy" data-optional-img>
+        </div>
+        <div class="cap-row">
+          <h3><button type="button" class="cap-replay" data-replay="tide">The tide table</button></h3>
+          <p>A minimum depth per berth, and arrival slots that miss the tide are marked before you confirm them.</p>
+          <img class="cap-crop" src="assets/detail-tide.webp" alt="" loading="lazy" data-optional-img>
+        </div>
+        <div class="cap-row">
+          <h3><button type="button" class="cap-replay" data-replay="invoice">The invoice run</button></h3>
+          <p>Nights, power and lift fees are already on the booking, so the invoice writes itself at departure and reconciles against card and transfer payments.</p>
+          <img class="cap-crop" src="assets/detail-invoice.webp" alt="" loading="lazy" data-optional-img>
+        </div>
+      </div>
+
+      <h2 class="sheet-head" id="notes">Notes</h2>
       <div class="notes">
-        <div class="note">
+        <div class="note note-wide">
           <h3>We still use a whiteboard. How long does setup take?</h3>
           <p>Most marinas are running in an afternoon. Draw your piers once, or send a photo of the whiteboard and the first board is built for you. Existing bookings import from a spreadsheet with boat name, length and dates.</p>
         </div>
@@ -165,14 +218,14 @@
           <h3>Can visiting boats book themselves in?</h3>
           <p>From the 41-berth band up, visiting boats get a booking page that only offers berths fitting their length, draft and arrival tide. You approve each request before it lands on the board.</p>
         </div>
-        <div class="note">
+        <div class="note note-wide">
           <h3>What happens to our data if we cancel?</h3>
           <p>Export everything — bookings, invoices, customer records — in open formats at any time. After cancellation the data is kept 30 days in case you return, then deleted, with the deletion confirmed in writing.</p>
         </div>
       </div>
 
       <form class="trial" id="trial" novalidate>
-        <h2 class="sheet-head">Start a trial</h2>
+        <h2 class="sheet-head sheet-head-poster">Start a trial</h2>
         <p class="sheet-note">Tell us the size of the marina and where to send the trial. Your first pier is set up with you, using your real berth lengths, before the 30 days start counting.</p>
         <div class="trial-row">
           <label class="trial-field">
@@ -192,11 +245,15 @@
         </div>
         <p class="form-error" id="trial-error" role="alert" hidden></p>
         <button type="submit" class="slab slab-trial" id="trial-submit" data-foot="30 days free · no card · priced by berth from $49 a month">Put your marina on this board</button>
-        <p class="form-success" id="form-success" role="status" hidden>Done. In a real product an invite would be on its way. This demo stores nothing and sends nothing.</p>
+        <div class="trial-stamp" id="trial-stamp" hidden>
+          <p class="stamp">Trial requested<span>demo — nothing sent</span></p>
+          <p class="form-success" id="form-success" role="status">Done. In a real product an invite would be on its way. This demo stores nothing and sends nothing.</p>
+        </div>
       </form>
 
       <footer class="sheet-foot">
         <p>Berthline is a fictional product built for a design lab. Saltwick Marina, its boats and its people are invented, the figures are sample data, and no real marina was booked in the making of this site. © 2026 · hello@example.invalid</p>
+        <a class="back-to-board" href="#board"><span class="roll"><span>Back to the board ↑</span><span aria-hidden="true">Back to the board ↑</span></span></a>
       </footer>
     </div>
   </section>
@@ -204,28 +261,226 @@
 
 <script src="js/board.js"></script>
 <script>
-/* Trial row only (layout-owned): v1's honest demo behaviour — inline
-   errors that name the problem, success that admits nothing was sent. */
+/* Layout-owned behaviour (builder C): chrome state, manifest sync,
+   plan-head truth, rate receipt, capability replay, trial stamp,
+   mobile detents, sheet-over-board cover + catch-point snap.
+   Board logic stays in js/board.js. */
 (function () {
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* Optional generated imagery: if a plate is absent, remove its frame
+     cleanly — never a broken-image icon or empty box. */
+  $$('[data-optional-img]').forEach(function (img) {
+    var drop = function () {
+      var fig = img.closest('figure');
+      (fig || img).remove();
+    };
+    if (img.complete && img.naturalWidth === 0) drop();
+    img.addEventListener('error', drop);
+  });
+
+  /* Manifest time + plan-head truth, synced from board state. */
+  var clock = $('#board-clock'), manifest = $('#manifest-time'), planData = $('#plan-data');
+  var PLAN_DATA = {
+    clash:    'Sat 14 Feb · 6 arrivals · 4 departures · 1 clash',
+    roster:   'Sat 14 Feb · 6 arrivals · 4 departures · clash cleared',
+    tide:     'Sat 14 Feb · Corella waiting on the tide · B3 sill 1.2 m',
+    invoice:  'Sun 15 Feb · departures away · invoice run open',
+    complete: 'Sun 15 Feb · $4,812 reconciled · 0 unmatched'
+  };
+  function syncBoardChrome() {
+    if (clock && manifest) manifest.textContent = clock.textContent;
+    var state = document.body.dataset.boardState;
+    if (planData && PLAN_DATA[state]) planData.textContent = PLAN_DATA[state];
+  }
+  if (clock) new MutationObserver(syncBoardChrome).observe(clock, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(syncBoardChrome).observe(document.body, { attributes: true, attributeFilter: ['data-board-state'] });
+  syncBoardChrome();
+
+  /* Chrome: active section + board-time dimming over the sheet. */
+  var navLinks = $$('.chrome nav a[data-nav]');
+  var sheet = $('#plans');
+  if ('IntersectionObserver' in window && sheet) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.target === sheet) document.body.classList.toggle('over-sheet', e.isIntersecting && e.intersectionRatio > 0.04);
+      });
+    }, { threshold: [0, 0.04, 0.2] });
+    io.observe(sheet);
+    var sectionIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var key = e.target.id === 'trial' ? 'trial' : 'plans';
+        navLinks.forEach(function (a) { a.classList.toggle('is-active', a.dataset.nav === key); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['plans', 'notes', 'trial'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) sectionIO.observe(el);
+    });
+  }
+
+  /* Rate receipt: slider + number + poster figure + band highlight +
+     trial size prefill. board.js still owns [data-rate-output] text;
+     we dispatch 'input' so its listener runs, and mirror the figure. */
+  var rateInput = $('[data-rate-input]'), slider = $('#rate-slider'),
+      poster = $('[data-rate-poster]'), sizeSelect = $('#berth-count');
+  function rateFor(n) {
+    if (n <= 40) return { band: '40', monthly: 49, size: 'Under 40' };
+    if (n <= 120) return { band: '120', monthly: 99, size: '40 to 120' };
+    if (n <= 200) return { band: '200', monthly: 179, size: '120 to 200' };
+    return { band: 'flat', monthly: 179, size: 'More than 200, or several sites' };
+  }
+  var shownPrice = 99, priceRaf = 0;
+  function setPoster(target) {
+    if (!poster) return;
+    if (reduced.matches) { shownPrice = target; poster.textContent = '$' + target; return; }
+    cancelAnimationFrame(priceRaf);
+    var from = shownPrice, t0 = performance.now();
+    var step = function (now) {
+      var t = Math.min(1, (now - t0) / 380);
+      var e = 1 - Math.pow(1 - t, 3);
+      shownPrice = Math.round(from + (target - from) * e);
+      poster.textContent = '$' + shownPrice;
+      if (t < 1) priceRaf = requestAnimationFrame(step);
+    };
+    priceRaf = requestAnimationFrame(step);
+  }
+  function syncReceipt(source) {
+    if (!rateInput) return;
+    var n = Math.max(0, Math.min(999, parseInt(rateInput.value, 10) || 0));
+    var r = rateFor(n);
+    if (slider && source !== slider) slider.value = Math.max(10, Math.min(260, n || 10));
+    setPoster(r.monthly);
+    $$('#rate-card tbody tr').forEach(function (tr) {
+      tr.classList.toggle('is-current', tr.dataset.band === r.band);
+    });
+    if (sizeSelect && n > 0) sizeSelect.value = r.size;
+  }
+  if (rateInput) rateInput.addEventListener('input', function () { syncReceipt(rateInput); });
+  if (slider) slider.addEventListener('input', function () {
+    if (rateInput) {
+      rateInput.value = slider.value;
+      rateInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    syncReceipt(slider);
+  });
+  syncReceipt(null);
+
+  /* Capability rows replay their task on the board. */
+  $$('.cap-replay').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.dispatchEvent(new CustomEvent('berthline:replay', { detail: { task: btn.dataset.replay } }));
+      var board = $('#board');
+      if (board) board.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  /* Mobile task-sheet detents (tap cycles; builder B adds drag physics
+     on #rail-handle). App bottom padding tracks sheet height so the
+     whole pier can scroll clear of the sheet — no amputation, no void. */
+  var rail = $('#task-rail'), handle = $('#rail-handle'), app = $('#board');
+  var DETENTS = ['peek', 'half', 'full'];
+  function syncAppPad() {
+    if (!rail || !app) return;
+    if (window.innerWidth <= 900) app.style.paddingBottom = rail.offsetHeight + 'px';
+    else app.style.paddingBottom = '';
+  }
+  if (handle && rail) {
+    handle.addEventListener('click', function () {
+      var i = DETENTS.indexOf(rail.dataset.detent || 'peek');
+      rail.dataset.detent = DETENTS[(i + 1) % DETENTS.length];
+      handle.setAttribute('aria-expanded', rail.dataset.detent !== 'peek' ? 'true' : 'false');
+      requestAnimationFrame(syncAppPad);
+      setTimeout(syncAppPad, 420);
+    });
+  }
+  if (rail && 'ResizeObserver' in window) new ResizeObserver(syncAppPad).observe(rail);
+  window.addEventListener('resize', syncAppPad);
+  syncAppPad();
+
+  /* Sheet over board: cover progress dims/scales the sticky board.
+     Catch points: proximity snap at Plans / Notes / Trial — only when
+     scroll settles near a catch point at low velocity; fast scroll
+     breaks through, anchors/keyboard/reduced-motion bypass. Never a trap. */
+  var catchEls = ['plans', 'notes', 'trial'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  var lastY = window.scrollY, lastT = performance.now(), velocity = 0;
+  var snapTimer = 0, bypassUntil = 0, snapping = false;
+  function cover() {
+    if (!app || !sheet || window.innerWidth <= 900) return;
+    var r = sheet.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var p = Math.max(0, Math.min(1, (vh - r.top) / vh));
+    app.style.setProperty('--cover', p.toFixed(3));
+  }
+  function catchOffset(el) {
+    return el.getBoundingClientRect().top + window.scrollY - 64;
+  }
+  function maybeSnap() {
+    if (reduced.matches || snapping || performance.now() < bypassUntil) return;
+    if (Math.abs(velocity) > 0.55) return; /* break-through */
+    var y = window.scrollY;
+    for (var i = 0; i < catchEls.length; i++) {
+      var target = catchOffset(catchEls[i]);
+      var d = target - y;
+      if (Math.abs(d) > 24 && Math.abs(d) <= 150) {
+        snapping = true;
+        window.scrollTo({ top: target, behavior: 'smooth' });
+        setTimeout(function () { snapping = false; }, 650);
+        return;
+      }
+    }
+  }
+  window.addEventListener('scroll', function () {
+    var now = performance.now(), y = window.scrollY;
+    var dt = Math.max(1, now - lastT);
+    velocity = (y - lastY) / dt;
+    lastY = y; lastT = now;
+    requestAnimationFrame(cover);
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(maybeSnap, 160);
+  }, { passive: true });
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () {
+      if (snapping) { snapping = false; bypassUntil = performance.now() + 900; }
+      if (ev === 'keydown') bypassUntil = performance.now() + 1200;
+    }, { passive: true });
+  });
+  $$('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function () { bypassUntil = performance.now() + 1400; });
+  });
+  cover();
+
+  /* Trial: honest demo behaviour + stamped receipt on success. */
   var form = document.getElementById('trial');
-  if (!form) return;
-  form.addEventListener('submit', function (e) {
+  if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
     var size = document.getElementById('berth-count');
     var email = document.getElementById('work-email');
     var error = document.getElementById('trial-error');
-    var success = document.getElementById('form-success');
-    success.hidden = true;
+    var stamp = document.getElementById('trial-stamp');
+    stamp.hidden = true;
+    size.closest('.trial-field').classList.remove('has-error');
+    email.closest('.trial-field').classList.remove('has-error');
     if (!size.value) {
       error.textContent = 'Choose a marina size so we set up the right plan.';
-      error.hidden = false; size.focus(); return;
+      error.hidden = false;
+      size.closest('.trial-field').classList.add('has-error');
+      size.focus(); return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
       error.textContent = 'That email looks incomplete. Check it and try again.';
-      error.hidden = false; email.focus(); return;
+      error.hidden = false;
+      email.closest('.trial-field').classList.add('has-error');
+      email.focus(); return;
     }
     error.hidden = true;
-    success.hidden = false;
+    stamp.hidden = false;
+    stamp.classList.remove('stamp-in');
+    void stamp.offsetWidth;
+    if (!reduced.matches) stamp.classList.add('stamp-in');
   });
 })();
 </script>
