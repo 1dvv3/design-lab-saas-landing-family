@@ -234,12 +234,12 @@
     '.berth-btn b,.berth-btn .berth-state,.berth-btn .berth-sub{text-shadow:0 0 6px rgba(250,247,240,.95),0 0 3px rgba(250,247,240,.95),0 1px 2px rgba(250,247,240,.8)}',
     /* berth state hooks */
     '.berth-btn{z-index:7}',
-    '.berth-btn .v3-berth-meta{position:absolute;display:flex;align-items:center;gap:4px;',
-    ' font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--ink,#1c2b26);opacity:.82;',
+    '.berth-btn .v3-berth-meta{position:absolute;display:flex;align-items:center;gap:2px;max-width:none;white-space:nowrap;',
+    ' font-size:clamp(7px,0.92cqw,9.5px);font-weight:600;letter-spacing:.02em;color:var(--ink,#1c2b26);opacity:.82;',
     ' text-shadow:0 0 5px rgba(250,247,240,.9),0 0 3px rgba(250,247,240,.9);pointer-events:none}',
-    '.berth-btn[data-side="N"] .v3-berth-meta{bottom:5px;right:6px}',
-    '.berth-btn[data-side="S"] .v3-berth-meta{bottom:5px;left:6px}',
-    '.berth-btn .v3-berth-meta svg{width:10px;height:10px;flex:none}',
+    '.berth-btn[data-side="N"] .v3-berth-meta{bottom:4px;right:4px}',
+    '.berth-btn[data-side="S"] .v3-berth-meta{bottom:4px;left:4px}',
+    '.berth-btn .v3-berth-meta svg{width:clamp(6px,0.82cqw,8.5px);height:clamp(6px,0.82cqw,8.5px);flex:none}',
     '.berth-btn[data-clash="true"]{background:repeating-linear-gradient(45deg,rgba(179,53,43,.16) 0 6px,transparent 6px 12px);',
     ' box-shadow:inset 0 0 0 2px var(--signal,#b3352b)}',
     '.berth-btn[data-clash="true"] .berth-sub{color:var(--signal,#b3352b);font-weight:700}',
@@ -252,21 +252,22 @@
     '.berth-btn[data-side="N"][data-grounded="true"]{box-shadow:inset 0 4px 0 var(--signal,#b3352b)}',
     '.berth-btn:focus-visible{outline:2px solid var(--harbour,#0e6b5c);outline-offset:-2px}',
     /* tide gauge instrument (fixed to plan viewport, outside camera) */
-    '.tide-gauge{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:9;',
-    ' width:30px;height:min(46%,230px);min-height:150px;border:1.5px solid rgba(28,43,38,.65);border-radius:3px;',
+    '.tide-gauge{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:9;',
+    ' width:28px;height:min(46%,230px);min-height:150px;border:1.5px solid rgba(28,43,38,.65);border-radius:3px;',
     ' background:rgba(250,247,240,.72);overflow:visible;transition:width 500ms cubic-bezier(.25,.74,.22,.99);pointer-events:none}',
-    '.tide-gauge.is-live{width:44px}',
+    '.tide-gauge.is-live{width:40px}',
     '.tide-gauge-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,rgba(51,80,107,.85),rgba(71,100,126,.55));',
     ' border-top:2px solid #33506b}',
     '.v3-gauge-tick{position:absolute;left:0;width:9px;height:1.5px;background:rgba(28,43,38,.7)}',
     '.v3-gauge-tick b{position:absolute;left:12px;top:-6px;font:600 10px/1 var(--sans,sans-serif);color:var(--ink,#1c2b26)}',
+    '.v3-gauge-tick:nth-of-type(4) b{top:3px}',
     '.v3-gauge-draft{position:absolute;left:-5px;right:-5px;height:0;border-top:2px dashed var(--signal,#b3352b);opacity:0;transition:opacity 400ms}',
     '.tide-gauge.is-live .v3-gauge-draft{opacity:1}',
     '.v3-gauge-draft b{position:absolute;left:2px;top:-15px;white-space:nowrap;',
     ' font:600 10.5px/1 var(--sans,sans-serif);color:var(--signal,#b3352b);',
     ' text-shadow:0 0 5px rgba(250,247,240,.95)}',
-    '.tide-gauge-readout{position:absolute;right:-2px;top:-27px;white-space:nowrap;',
-    ' font:700 15px/1 "Archivo",var(--sans,sans-serif);font-variation-settings:"wdth" 118;color:#33506b;',
+    '.tide-gauge-readout{position:absolute;right:-2px;top:-27px;bottom:auto;height:auto;white-space:nowrap;',
+    ' font:700 14px/1 "Archivo",var(--sans,sans-serif);font-variation-settings:"wdth" 118;color:#33506b;',
     ' font-variant-numeric:tabular-nums;text-shadow:0 0 6px rgba(250,247,240,.95),0 0 3px rgba(250,247,240,.95)}',
     /* pier-strip camera indicator (mobile) */
     '.v3-pier-strip{position:absolute;left:12px;bottom:10px;z-index:9;width:118px;height:14px;display:none;pointer-events:none}',
@@ -293,16 +294,20 @@
     /* invoice poster total */
     '.invoice-total .v3-total-num{font-family:"Archivo",var(--sans,sans-serif);font-variation-settings:"wdth" 122;',
     ' font-weight:750;font-variant-numeric:tabular-nums}',
+    '@media (max-width:1100px){.berth-btn .v3-berth-meta svg{display:none}}',
     /* mobile: camera stage — plan keeps desktop geometry, camera frames it */
     '@media (max-width:900px){',
-    ' .pier-plan.v3-ready{height:min(45svh,440px);min-height:320px}',
+    ' .pier-plan.v3-ready{height:min(38svh,400px);min-height:300px}',
     ' .v3-pier-strip{display:block}',
-    ' .tide-gauge{right:6px;height:140px;min-height:140px;width:23px}',
-    ' .hull-name{font-size:11px}',
-    ' .berth-btn .v3-berth-meta{font-size:8px}',
+    ' .tide-gauge{right:4px;height:140px;min-height:140px;width:23px}',
+    ' .tide-gauge.is-live{width:32px}',
+    ' .tide-gauge-readout{font-size:12.5px;top:-22px}',
+    ' .hull-name{font-size:9px;transform:translateX(-38%) rotate(var(--hull-rot,0deg))}',
+    ' .berth-btn .v3-berth-meta{font-size:7.5px}',
+    ' .berth-btn .v3-berth-meta svg{display:none}',
     ' .v3-spine-name{font-size:9px}',
-    ' .berth-btn b{font-size:11.5px}',
-    ' .berth-btn .berth-state,.berth-btn .berth-sub{font-size:9px}',
+    ' .berth-btn b{font-size:10.5px}',
+    ' .berth-btn .berth-state,.berth-btn .berth-sub{font-size:8px}',
     ' .v3-plate .v3-plate-name{font-size:8.5px;bottom:-13px}',
     '}',
     '@media (prefers-reduced-motion:reduce){',
@@ -455,12 +460,13 @@
     var pierName = document.createElement('span');
     pierName.className = 'v3-spine-name';
     pierName.textContent = 'PIER B';
-    pierName.style.left = '50%'; pierName.style.transform = 'translate(-50%,-50%)';
+    pierName.style.left = '50%'; pierName.style.top = pctY(188);
+    pierName.style.transform = 'translate(-50%,-50%)';
     world.appendChild(pierName);
 
     /* fuel + office plates astride the spine ends */
-    fuelPlate = plate('assets/fuel-dock.webp', 'Fuel dock', 30, 140, 78);
-    officePlate = plate('assets/office-roof.webp', 'Office', 892, 140, 78);
+    fuelPlate = plate('assets/fuel-dock.webp', 'Fuel dock', 22, 142, 70);
+    officePlate = plate('assets/office-roof.webp', 'Office', 906, 142, 70);
     world.appendChild(fuelPlate);
     world.appendChild(officePlate);
 
@@ -567,9 +573,9 @@
   var cam = { cx: new Spring(500, 120, 24), cy: new Spring(247, 120, 24),
               scale: new Spring(1, 120, 24), whole: false };
   var FRAMES = { /* centre x, centre y, visible width in units */
-    clash:    [560, 310, 600],
-    roster:   [270, 260, 620],
-    tide:     [330, 280, 640],
+    clash:    [555, 295, 560],
+    roster:   [290, 265, 580],
+    tide:     [330, 280, 600],
     invoice:  [500, 247, 1000],
     complete: [500, 247, 1000]
   };
@@ -583,6 +589,11 @@
     } else {
       var f = FRAMES[task] || FRAMES.invoice;
       var targetScale = 1000 / f[2];
+      /* Wide-short stages (tablet): never zoom past filling the height,
+         or north berths and the fairway hull fall out of frame. */
+      var ps = planSize();
+      var fillH = ps.h / (unitPx() * 494) * 1.02;
+      if (targetScale > fillH) targetScale = fillH;
       if (instant || reduced) {
         cam.cx.jump(f[0]); cam.cy.jump(f[1]); cam.scale.jump(targetScale);
       } else {
@@ -1501,6 +1512,7 @@
       runInvoiceArrival();
     }
     if (S.task === 'complete') {
+      if (countSpring) { countSpring.jump(4812); }
       countEl = body ? body.querySelector('.v3-total-num') : null;
       if (countEl) countEl.textContent = money(4812);
     }
@@ -1705,6 +1717,10 @@
     var output = document.querySelector('[data-rate-output]');
     if (!input || !output) return;
     function update() {
+      if (!input.value || Number(input.value) < 1) {
+        output.textContent = 'Enter your berth count to see the price.';
+        return;
+      }
       var r = rateCard(input.value);
       var text = r.band + ': ' + money(r.monthly) + ' a month, or ' + money(r.yearly) +
         ' a year' + (r.flat ? ' — flat, however far past 200 you grow' : '') + '.';

@@ -195,7 +195,7 @@
         <div class="cap-row">
           <h3><button type="button" class="cap-replay" data-replay="tide">The tide table</button></h3>
           <p>A minimum depth per berth, and arrival slots that miss the tide are marked before you confirm them.</p>
-          <img class="cap-crop" src="assets/detail-tide.webp" alt="" loading="lazy" data-optional-img>
+          <img class="cap-crop" src="assets/saltwick-dawn.webp" alt="" loading="lazy" data-optional-img style="object-position:50% 82%">
         </div>
         <div class="cap-row">
           <h3><button type="button" class="cap-replay" data-replay="invoice">The invoice run</button></h3>
@@ -295,6 +295,16 @@
     if (clock && manifest) manifest.textContent = clock.textContent;
     var state = document.body.dataset.boardState;
     if (planData && PLAN_DATA[state]) planData.textContent = PLAN_DATA[state];
+    /* Mobile: roster/tide/invoice content is taller than the peek detent
+       and the sticky slab would hide options — open to half on advance,
+       back to peek for the clash board. Never overrides a user's full. */
+    var railEl = document.getElementById('task-rail');
+    if (railEl && window.innerWidth <= 900) {
+      if (state === 'clash') railEl.dataset.detent = 'peek';
+      else if (railEl.dataset.detent === 'peek') railEl.dataset.detent = 'half';
+      var handleEl = document.getElementById('rail-handle');
+      if (handleEl) handleEl.setAttribute('aria-expanded', railEl.dataset.detent !== 'peek' ? 'true' : 'false');
+    }
   }
   if (clock) new MutationObserver(syncBoardChrome).observe(clock, { childList: true, characterData: true, subtree: true });
   new MutationObserver(syncBoardChrome).observe(document.body, { attributes: true, attributeFilter: ['data-board-state'] });
@@ -350,7 +360,8 @@
   }
   function syncReceipt(source) {
     if (!rateInput) return;
-    var n = Math.max(0, Math.min(999, parseInt(rateInput.value, 10) || 0));
+    if (!rateInput.value || parseInt(rateInput.value, 10) < 1) return; /* mid-edit: keep last price */
+    var n = Math.max(1, Math.min(999, parseInt(rateInput.value, 10) || 0));
     var r = rateFor(n);
     if (slider && source !== slider) slider.value = Math.max(10, Math.min(260, n || 10));
     setPoster(r.monthly);
@@ -372,9 +383,9 @@
   /* Capability rows replay their task on the board. */
   $$('.cap-replay').forEach(function (btn) {
     btn.addEventListener('click', function () {
+      bypassUntil = performance.now() + 2400;
       document.dispatchEvent(new CustomEvent('berthline:replay', { detail: { task: btn.dataset.replay } }));
-      var board = $('#board');
-      if (board) board.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+      window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
     });
   });
 
@@ -385,7 +396,7 @@
   var DETENTS = ['peek', 'half', 'full'];
   function syncAppPad() {
     if (!rail || !app) return;
-    if (window.innerWidth <= 900) app.style.paddingBottom = rail.offsetHeight + 'px';
+    if (window.innerWidth <= 900) app.style.paddingBottom = Math.min(rail.offsetHeight, Math.round(window.innerHeight * 0.44)) + 'px';
     else app.style.paddingBottom = '';
   }
   if (handle && rail) {
@@ -406,7 +417,7 @@
      scroll settles near a catch point at low velocity; fast scroll
      breaks through, anchors/keyboard/reduced-motion bypass. Never a trap. */
   var catchEls = ['plans', 'notes', 'trial'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
-  var lastY = window.scrollY, lastT = performance.now(), velocity = 0;
+  var lastY = window.scrollY, lastT = performance.now(), velocity = 0, lastDelta = 0;
   var snapTimer = 0, bypassUntil = 0, snapping = false;
   function cover() {
     if (!app || !sheet || window.innerWidth <= 900) return;
@@ -420,7 +431,10 @@
   }
   function maybeSnap() {
     if (reduced.matches || snapping || performance.now() < bypassUntil) return;
-    if (Math.abs(velocity) > 0.55) return; /* break-through */
+    /* No velocity gate: the 160ms settle timer already means scrolling
+       has stopped; a stale last-event velocity only blocked real catches.
+       Fast scrolls break through because the timer keeps resetting. */
+    if (lastDelta <= 0) return; /* catch only on the way down — never trap a scroll back to the board */
     var y = window.scrollY;
     for (var i = 0; i < catchEls.length; i++) {
       var target = catchOffset(catchEls[i]);
@@ -436,7 +450,8 @@
   window.addEventListener('scroll', function () {
     var now = performance.now(), y = window.scrollY;
     var dt = Math.max(1, now - lastT);
-    velocity = (y - lastY) / dt;
+    lastDelta = y - lastY;
+    velocity = lastDelta / dt;
     lastY = y; lastT = now;
     requestAnimationFrame(cover);
     clearTimeout(snapTimer);
@@ -449,7 +464,13 @@
     }, { passive: true });
   });
   $$('a[href^="#"]').forEach(function (a) {
-    a.addEventListener('click', function () { bypassUntil = performance.now() + 1400; });
+    a.addEventListener('click', function (e) {
+      bypassUntil = performance.now() + 2400;
+      if (a.getAttribute('href') === '#board') {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
+      }
+    });
   });
   cover();
 
